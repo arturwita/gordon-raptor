@@ -30,4 +30,8 @@ func RegisterRoutes(router *gin.Engine, deps *di.DIContainer) {
 		recipesEndpoints.DELETE("/:id", isAdmin, recipes.NewDeleteRecipeHandler(deps.RecipeService))
 	}
 
+	websocketRoutes := router.Group("")
+	{
+		websocketRoutes.GET("/cook", recipes.NewCookRecipeHandler(deps.WebsocketUpgrader, deps.MockProvider, deps.Config))
+	}
 }

@@ -1,8 +1,8 @@
 package config
 
 import (
-	"errors"
 	"fmt"
+	"gordon-raptor/src/internal/custom_errors"
 	"gordon-raptor/src/pkg/utils"
 
 	"github.com/go-playground/validator/v10"
@@ -19,6 +19,8 @@ type AppConfig struct {
 	GoogleOauthClientSecret string `validate:"required"`
 	JwtSecret               []byte `validate:"required"`
 	JwtExpirationMins       int    `validate:"required"`
+	ElevenLabsApiKey        string `validate:"required"`
+	ElevenLabsApiUrl        string `validate:"required"`
 }
 
 func LoadConfig() (*AppConfig, error) {
@@ -41,12 +43,16 @@ func LoadConfig() (*AppConfig, error) {
 		// JWT
 		JwtSecret:         []byte(utils.GetStringEnv("JWT_SECRET", "")),
 		JwtExpirationMins: utils.GetIntEnv("JWT_EXPIRATION_MINS", 24*60),
+
+		// ElevenLabs
+		ElevenLabsApiKey: utils.GetStringEnv("ELEVEN_LABS_API_KEY", ""),
+		ElevenLabsApiUrl: utils.GetStringEnv("ELEVEN_LABS_API_URL", ""),
 	}
 
 	if err := validator.New().Struct(config); err != nil {
 		for _, err := range err.(validator.ValidationErrors) {
 			fmt.Printf("Field '%s' failed validation rule '%s'\n", err.Field(), err.Tag())
-			return nil, errors.New("config validation failed")
+			return nil, custom_errors.InternalErrors.InvalidConfig
 		}
 	}
 
@@ -63,4 +69,6 @@ var TestConfig = &AppConfig{
 	GoogleOauthClientSecret: "google-client-secret",
 	JwtSecret:               []byte("jwt-secret"),
 	JwtExpirationMins:       15,
+	ElevenLabsApiKey:        "api-key",
+	ElevenLabsApiUrl:        "api-url",
 }

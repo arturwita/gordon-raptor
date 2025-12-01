@@ -74,7 +74,7 @@ const Recipes = () => {
       });
 
       const response = await fetch(
-        `${appConfig.baseApiUrl}/recipes?${query.toString()}`,
+        `${appConfig.baseHttpApiUrl}/recipes?${query.toString()}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -123,8 +123,8 @@ const Recipes = () => {
 
   const handleSubmit = async (data: RecipeInput) => {
     const url = editingRecipe
-      ? `${appConfig.baseApiUrl}/recipes/${editingRecipe.id}`
-      : `${appConfig.baseApiUrl}/recipes`;
+      ? `${appConfig.baseHttpApiUrl}/recipes/${editingRecipe.id}`
+      : `${appConfig.baseHttpApiUrl}/recipes`;
     const method = editingRecipe ? "PUT" : "POST";
 
     await fetch(url, {
@@ -299,7 +299,7 @@ const Recipes = () => {
           onCancel={() => setDeletingRecipe(null)}
           onConfirm={async () => {
             await fetch(
-              `${appConfig.baseApiUrl}/recipes/${deletingRecipe.id}`,
+              `${appConfig.baseHttpApiUrl}/recipes/${deletingRecipe.id}`,
               {
                 method: "DELETE",
                 headers: { Authorization: `Bearer ${token}` },

@@ -1,9 +1,9 @@
+import type { ToEnum } from "./common";
+
 export const UserRole = {
   User: "USER",
   Admin: "ADMIN",
 } as const;
-
-export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
 export type UserJwtPayload = {
   sub: string;
@@ -11,7 +11,7 @@ export type UserJwtPayload = {
   firstName?: string;
   lastName?: string;
   picture?: string;
-  role: UserRole;
+  role: ToEnum<typeof UserRole>;
   exp: number;
   iat: number;
 };

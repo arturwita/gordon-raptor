@@ -6,7 +6,7 @@ import Footer from "../components/layout/Footer";
 
 const Home: FC = () => {
   const handleGoogleLogin = () => {
-    window.location.href = `${appConfig.baseApiUrl}/auth/google/login`;
+    window.location.href = `${appConfig.baseHttpApiUrl}/auth/google/login`;
   };
 
   return (
