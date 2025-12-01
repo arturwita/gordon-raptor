@@ -11,12 +11,14 @@ import { type FC, useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { X } from "lucide-react";
 import type { RecipeDto } from "../../types/recipe";
+import { CookingMessageSender } from "../../types/ai";
 import { appConfig } from "../../lib/config";
 import { Input } from "../ui/input";
 import type { TextToSpeechResponse } from "../../types/ai";
+import type { ToEnum } from "../../types/common";
 
-type TextInput = {
-  from: string;
+type CookingMessage = {
+  from: ToEnum<typeof CookingMessageSender>;
   text: string;
 };
 
@@ -30,11 +32,25 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState<TextInput[]>([]);
+  const [messages, setMessages] = useState<CookingMessage[]>([]);
+
+  const buildPrompt = () => {
+    const ingredients = Object.entries(recipe.ingredients)
+      .flatMap((ingredient) => ingredient.join("="))
+      .toString();
+
+    return [
+      `I want to cook ${recipe.name}`,
+      `I have the following ingredients: ${ingredients}`,
+      "How should I start?",
+    ].join(".");
+  };
 
   useEffect(() => {
-    const el = document.getElementById("chat-scroll");
-    if (el) el.scrollTop = el.scrollHeight;
+    const chat = document.getElementById("chat-scroll");
+    if (chat) {
+      chat.scrollTop = chat.scrollHeight;
+    }
   }, [messages]);
 
   const startCooking = async () => {
@@ -51,27 +67,26 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
       ]);
 
       ws.onopen = () => {
-        console.log("WebSocket connected to /cook");
         setSocket(ws);
 
-        // Example: Send a "start cooking" message
         ws.send(
           JSON.stringify({
             type: "start",
-            message: "Let's start cooking!",
+            message: buildPrompt(),
           })
         );
       };
 
       ws.onmessage = (event) => {
         const tts: TextToSpeechResponse = JSON.parse(event.data);
-        setMessages((prev) => [...prev, { from: "bot", text: tts.text }]);
+        setMessages((prev) => [
+          ...prev,
+          { from: CookingMessageSender.Backend, text: tts.text },
+        ]);
       };
 
       ws.onerror = (err) => console.error("WebSocket error:", err);
-      ws.onclose = (x) => console.log("WebSocket closed", x);
-    } catch (e) {
-      console.error(e);
+      ws.onclose = () => console.log("WebSocket closed");
     } finally {
       setLoading(false);
     }
@@ -88,13 +103,16 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
       })
     );
 
-    setMessages((prev) => [...prev, { from: "me", text: message }]);
+    setMessages((prev) => [
+      ...prev,
+      { from: CookingMessageSender.Client, text: message },
+    ]);
     setMessage("");
   };
 
   return (
     <Drawer open={true} direction="right" onOpenChange={onClose}>
-      <DrawerContent className="w-[420px] ml-auto border-l dark:border-gray-700">
+      <DrawerContent className="w-[420px] ml-auto border-l dark:border-gray-700 h-full flex flex-col">
         <Button
           variant="ghost"
           size="icon"
@@ -109,7 +127,7 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
           <DrawerDescription>{recipe.description}</DrawerDescription>
         </DrawerHeader>
 
-        <div className="px-6 py-4 space-y-4">
+        <div className="px-6 pb-4 space-y-4 flex-1 overflow-hidden flex flex-col">
           <h3 className="font-medium text-lg">Ingredients</h3>
 
           <ul className="space-y-1">
@@ -125,8 +143,8 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
           </ul>
 
           {socket && (
-            <div className="flex flex-col pt-4 h-full">
-              <h3 className="font-semibold text-lg mb-2">Cook Assistant</h3>
+            <div className="flex flex-col flex-1 overflow-hidden pt-4">
+              <h3 className="font-semibold text-lg mb-2">Cooking Assistant</h3>
 
               <div
                 id="chat-scroll"
@@ -135,10 +153,10 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
                 {messages.map((message, index) => (
                   <div
                     key={index}
-                    className={`p-2 rounded-md ${
-                      message.from === "me"
-                        ? "bg-blue-500 text-white ml-auto w-fit"
-                        : "bg-gray-200 dark:bg-gray-700 dark:text-gray-100 w-fit"
+                    className={`p-2 rounded-md max-w-[80%] w-fit break-words ${
+                      message.from === CookingMessageSender.Client
+                        ? "bg-blue-500 text-white ml-auto"
+                        : "bg-gray-200 dark:bg-gray-700 dark:text-gray-100"
                     }`}
                   >
                     {message.text}

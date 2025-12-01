@@ -1,10 +1,11 @@
 import { type FC, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "./ui/button";
-import { Theme, type ThemeType } from "../lib/consts";
+import { Theme } from "../lib/consts";
+import type { ToEnum } from "../types/common";
 
 export const ThemeButton: FC = () => {
-  const [theme, setTheme] = useState<ThemeType>(() =>
+  const [theme, setTheme] = useState<ToEnum<typeof Theme>>(() =>
     document.documentElement.classList.contains("dark")
       ? Theme.Dark
       : Theme.Light
