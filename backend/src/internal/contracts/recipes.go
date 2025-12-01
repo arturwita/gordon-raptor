@@ -1,5 +1,7 @@
 package contracts
 
+import "gordon-raptor/src/internal/consts"
+
 type RecipeDto struct {
 	Id          string            `json:"id"`
 	Name        string            `json:"name"`
@@ -44,4 +46,9 @@ type UpdateRecipeResponseDto struct {
 
 type RecipeIdParamDto struct {
 	Id string `uri:"id" json:"id" binding:"required,len=24,hexadecimal"`
+}
+
+type CookingInstructionWsResponseDto struct {
+	Type consts.WsMessageType `json:"type"`
+	Text string `json:"text"`
 }

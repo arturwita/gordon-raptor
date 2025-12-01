@@ -5,3 +5,9 @@ var CollectionNames = map[string]string{
 	"recipes":    "recipes",
 	"users":      "users",
 }
+
+type WsMessageType string
+
+const (
+	Text  WsMessageType = "text"
+)
