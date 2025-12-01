@@ -14,7 +14,10 @@ import type { RecipeDto } from "../../types/recipe";
 import { CookingMessageSender } from "../../types/ai";
 import { appConfig } from "../../lib/config";
 import { Input } from "../ui/input";
-import type { TextToSpeechResponse } from "../../types/ai";
+import type {
+  CookingInstructionInput,
+  CookingInstructionResponse,
+} from "../../types/ai";
 import type { ToEnum } from "../../types/common";
 
 type CookingMessage = {
@@ -46,6 +49,12 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
     ].join(".");
   };
 
+  const prepareMessage = (message: string): CookingInstructionInput => {
+    return {
+      text: message,
+    };
+  };
+
   useEffect(() => {
     const chat = document.getElementById("chat-scroll");
     if (chat) {
@@ -69,19 +78,14 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
       ws.onopen = () => {
         setSocket(ws);
 
-        ws.send(
-          JSON.stringify({
-            type: "start",
-            message: buildPrompt(),
-          })
-        );
+        ws.send(JSON.stringify(prepareMessage(buildPrompt())));
       };
 
       ws.onmessage = (event) => {
-        const tts: TextToSpeechResponse = JSON.parse(event.data);
+        const response: CookingInstructionResponse = JSON.parse(event.data);
         setMessages((prev) => [
           ...prev,
-          { from: CookingMessageSender.Backend, text: tts.text },
+          { from: CookingMessageSender.Backend, text: response.text },
         ]);
       };
 
@@ -96,12 +100,7 @@ export const RecipeDrawer: FC<RecipeDrawerProps> = ({ recipe, onClose }) => {
     if (!socket) return;
     if (!message.trim()) return;
 
-    socket.send(
-      JSON.stringify({
-        type: "user_message",
-        text: message,
-      })
-    );
+    socket.send(JSON.stringify(prepareMessage(message)));
 
     setMessages((prev) => [
       ...prev,
